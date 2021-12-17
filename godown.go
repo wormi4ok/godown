@@ -193,26 +193,8 @@ func tableRows(node *html.Node, w io.Writer, option *Option) {
 	}
 }
 
-var emptyElements = []string{
-	"area",
-	"base",
-	"br",
-	"col",
-	"embed",
-	"hr",
-	"img",
-	"input",
-	"keygen",
-	"link",
-	"meta",
-	"param",
-	"source",
-	"track",
-	"wbr",
-}
-
-func raw(node *html.Node, w io.Writer, option *Option) {
-	html.Render(w, node)
+func raw(node *html.Node, w io.Writer, _ *Option) {
+	_ = html.Render(w, node)
 }
 
 func bq(node *html.Node, w io.Writer, option *Option) {
