@@ -14,7 +14,7 @@ import (
 )
 
 // A regex to escape certain characters
-// \ : since this is the excape character, become weird if printed literally
+// \ : since this is the escape character, become weird if printed literally
 // * : Used to start bullet lists, and as a delimiter
 // _ : Used as a delimiter
 // ( and ) : Used in links and images
@@ -154,15 +154,15 @@ func tableRows(node *html.Node, w io.Writer, option *Option) {
 		rows = append(rows, cols)
 	}
 
-	maxcol := 0
+	maxCol := 0
 	for _, cols := range rows {
-		if len(cols) > maxcol {
-			maxcol = len(cols)
+		if len(cols) > maxCol {
+			maxCol = len(cols)
 		}
 	}
-	widths := make([]int, maxcol)
+	widths := make([]int, maxCol)
 	for _, cols := range rows {
-		for i := 0; i < maxcol; i++ {
+		for i := 0; i < maxCol; i++ {
 			if i < len(cols) {
 				width := runewidth.StringWidth(cols[i])
 				if widths[i] < width {
@@ -172,7 +172,7 @@ func tableRows(node *html.Node, w io.Writer, option *Option) {
 		}
 	}
 	for i, cols := range rows {
-		for j := 0; j < maxcol; j++ {
+		for j := 0; j < maxCol; j++ {
 			fmt.Fprint(w, "|")
 			if j < len(cols) {
 				width := runewidth.StringWidth(cols[j])
@@ -184,7 +184,7 @@ func tableRows(node *html.Node, w io.Writer, option *Option) {
 		}
 		fmt.Fprint(w, "|\n")
 		if i == 0 {
-			for j := 0; j < maxcol; j++ {
+			for j := 0; j < maxCol; j++ {
 				fmt.Fprint(w, "|")
 				fmt.Fprint(w, strings.Repeat("-", widths[j]))
 			}
@@ -236,8 +236,8 @@ func pre(node *html.Node, w io.Writer, option *Option) {
 }
 
 // In the spec, https://spec.commonmark.org/0.29/#delimiter-run
-// A  left-flanking delimiter run should not followed by Unicode whitespace
-// A  right-flanking delimiter run should not preceded by Unicode whitespace
+// A  left-flanking delimiter run should not be followed by Unicode whitespace
+// A  right-flanking delimiter run should not be preceded by Unicode whitespace
 // This will wrap the delimiter (such as **) around the non-whitespace contents, but preserve the whitespace
 func aroundNonWhitespace(node *html.Node, w io.Writer, nest int, option *Option, before, after string) {
 	buf := &bytes.Buffer{}
@@ -343,7 +343,7 @@ func walk(node *html.Node, w io.Writer, nest int, option *Option) {
 				pre(c, &buf, clone)
 				inner := buf.String()
 
-				var lang string = langFromClass(c)
+				var lang = langFromClass(c)
 				if option != nil && option.GuessLang != nil {
 					if guess, err := option.GuessLang(buf.String()); err == nil {
 						lang = guess
@@ -453,7 +453,7 @@ func walk(node *html.Node, w io.Writer, nest int, option *Option) {
 
 			case "h1", "h2", "h3", "h4", "h5", "h6":
 				br(c, w, option)
-				fmt.Fprint(w, strings.Repeat("#", int(rune(c.Data[1])-rune('0')))+" ")
+				fmt.Fprint(w, strings.Repeat("#", int(rune(c.Data[1])-'0'))+" ")
 				walk(c, w, nest, option)
 				fmt.Fprint(w, "\n\n")
 			case "img":
@@ -498,7 +498,7 @@ func walk(node *html.Node, w io.Writer, nest int, option *Option) {
 	}
 }
 
-// WalkFunc type is an signature for functions traversing HTML nodes
+// WalkFunc type is a signature for functions traversing HTML nodes
 type WalkFunc func(node *html.Node, w io.Writer, nest int, option *Option)
 
 // CustomRule is an interface to define custom conversion rules
@@ -524,7 +524,7 @@ type Option struct {
 	customRulesMap map[string]WalkFunc
 }
 
-// To make a copy of an option without changing the original
+// Clone makes a copy of an option without changing the original
 func (o *Option) Clone() *Option {
 	if o == nil {
 		return nil
@@ -535,7 +535,7 @@ func (o *Option) Clone() *Option {
 	return &clone
 }
 
-// Convert convert HTML to Markdown. Read HTML from r and write to w.
+// Convert converts HTML to Markdown. Read HTML from r and write to w.
 func Convert(w io.Writer, r io.Reader, option *Option) error {
 	doc, err := html.Parse(r)
 	if err != nil {
