@@ -15,7 +15,7 @@ import (
 )
 
 func TestGodown(t *testing.T) {
-	m, err := filepath.Glob("testdata/*.html")
+	m, err := filepath.Glob("testdata/test012.html")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -107,6 +107,20 @@ func br(node *html.Node, w io.Writer, option *Option) {
 }
 
 func table(node *html.Node, w io.Writer, option *Option) {
+	list := extractTableRows(node)
+
+	// Now we create a new node, add all the <tr> to the node and convert it
+	newTableNode := new(html.Node)
+	for _, n := range list {
+		n.Parent.RemoveChild(n)
+		newTableNode.AppendChild(n)
+	}
+
+	tableRows(newTableNode, w, option)
+	fmt.Fprint(w, "\n")
+}
+
+func extractTableRows(node *html.Node) []*html.Node {
 	var list []*html.Node // create a list not to mess up the loop
 
 	for tsection := node.FirstChild; tsection != nil; tsection = tsection.NextSibling {
@@ -123,16 +137,7 @@ func table(node *html.Node, w io.Writer, option *Option) {
 			}
 		}
 	}
-
-	// Now we create a new node, add all the <tr> to the node and convert it
-	newTableNode := new(html.Node)
-	for _, n := range list {
-		n.Parent.RemoveChild(n)
-		newTableNode.AppendChild(n)
-	}
-
-	tableRows(newTableNode, w, option)
-	fmt.Fprint(w, "\n")
+	return list
 }
 
 func tableRows(node *html.Node, w io.Writer, option *Option) {
@@ -149,7 +154,21 @@ func tableRows(node *html.Node, w io.Writer, option *Option) {
 			}
 			var buf bytes.Buffer
 			walk(td, &buf, 0, option)
-			cols = append(cols, buf.String())
+
+			tableSize := 0
+			// for each \n append a new row
+			lines := splitMultiline(buf)
+			for i, line := range lines {
+				if i > 0 {
+					tmpcols := cols
+					for j := 0; j < tableSize; j++ {
+						cols = append(cols, "")
+					}
+				}
+				cols = append(cols, line)
+				tableSize++
+			}
+			fmt.Printf("row: %d, col: %d, %s\n", len(rows)+1, len(cols), buf.String())
 		}
 		rows = append(rows, cols)
 	}
@@ -191,6 +210,10 @@ func tableRows(node *html.Node, w io.Writer, option *Option) {
 			fmt.Fprint(w, "|\n")
 		}
 	}
+}
+
+func splitMultiline(buf bytes.Buffer) []string {
+	return strings.Split(buf.String(), "\n")
 }
 
 func raw(node *html.Node, w io.Writer, _ *Option) {
