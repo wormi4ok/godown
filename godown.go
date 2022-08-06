@@ -419,7 +419,7 @@ func walk(node *html.Node, w io.Writer, nest int, option *Option) {
 
 					if !markPrinted {
 						if isChildOf(c, "ul") {
-							fmt.Fprint(w, "* ")
+							fmt.Fprint(w, "- ")
 						} else if isChildOf(c, "ol") {
 							n++
 							fmt.Fprint(w, fmt.Sprintf("%d. ", n))
