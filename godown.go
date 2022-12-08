@@ -256,10 +256,6 @@ func aroundNonWhitespace(node *html.Node, w io.Writer, nest int, option *Option,
 
 func walk(node *html.Node, w io.Writer, nest int, option *Option) {
 	if node.Type == html.TextNode {
-		if option.TrimSpace && strings.TrimSpace(node.Data) == "" {
-			return
-		}
-
 		text := regexp.MustCompile(`[[:space:]][[:space:]]*`).ReplaceAllString(strings.Trim(node.Data, "\t\r\n"), " ")
 
 		if !option.doNotEscape {
