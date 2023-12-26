@@ -5,7 +5,7 @@ A library to convert HTML into Markdown
 ## Usage
 
 ```
-err := godown.Convert(w, r)
+err := godown.Convert(w, r, nil)
 checkError(err)
 ```
 
