@@ -325,3 +325,16 @@ func TestItalicStyle(t *testing.T) {
 		t.Errorf("\nwant:\n%s}}}\ngot:\n%s}}}\n", want, buf.String())
 	}
 }
+
+func TestDoNotEscapeOption(t *testing.T) {
+	var buf bytes.Buffer
+	sample := `Test - string + with ( special ] characters`
+	err := Convert(&buf, strings.NewReader(sample), &Option{DoNotEscape: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := sample + "\n"
+	if buf.String() != want {
+		t.Errorf("\nwant:\n%q}}}\ngot:\n%q}}}\n", want, buf.String())
+	}
+}

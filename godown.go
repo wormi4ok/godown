@@ -258,7 +258,7 @@ func walk(node *html.Node, w io.Writer, nest int, option *Option) {
 	if node.Type == html.TextNode {
 		text := regexp.MustCompile(`[[:space:]]+`).ReplaceAllString(strings.Trim(node.Data, "\t\r\n"), " ")
 
-		if !option.doNotEscape {
+		if !option.DoNotEscape {
 			text = escapeRegex.ReplaceAllStringFunc(text, func(str string) string {
 				return `\` + str
 			})
@@ -323,7 +323,7 @@ func walk(node *html.Node, w io.Writer, nest int, option *Option) {
 				br(c, w, option)
 
 				clone := option.Clone()
-				clone.doNotEscape = true
+				clone.DoNotEscape = true // always turn off escaping when rendering code blocks
 
 				var buf bytes.Buffer
 				pre(c, &buf, clone)
@@ -508,7 +508,8 @@ type Option struct {
 	CustomRules    []CustomRule
 	IgnoreComments bool
 	ItalicsAsterix bool // Used to know if to use _ or * for italics
-	doNotEscape    bool // Used to know if to escape certain characters
+	DoNotEscape    bool // Used to know if to escape certain characters
+
 	customRulesMap map[string]WalkFunc
 }
 
