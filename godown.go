@@ -266,10 +266,18 @@ func walk(node *html.Node, w io.Writer, nest int, option *Option) {
 		fmt.Fprint(w, text)
 	}
 
+	italicChar := "_"
+	if option.ItalicsAsterix {
+		italicChar = "*"
+	}
+
 	n := 0
 	for c := node.FirstChild; c != nil; c = c.NextSibling {
 		switch c.Type {
 		case html.CommentNode:
+			if option.IgnoreComments {
+				break
+			}
 			fmt.Fprint(w, "<!--")
 			fmt.Fprint(w, c.Data)
 			fmt.Fprint(w, "-->\n")
@@ -294,7 +302,7 @@ func walk(node *html.Node, w io.Writer, nest int, option *Option) {
 			case "b", "strong":
 				aroundNonWhitespace(c, w, nest, option, "**", "**")
 			case "i", "em":
-				aroundNonWhitespace(c, w, nest, option, "_", "_")
+				aroundNonWhitespace(c, w, nest, option, italicChar, italicChar)
 			case "del", "s":
 				aroundNonWhitespace(c, w, nest, option, "~~", "~~")
 			case "br":
@@ -368,7 +376,7 @@ func walk(node *html.Node, w io.Writer, nest int, option *Option) {
 			case "ul", "ol":
 				br(c, w, option)
 
-				var newOption = option.Clone()
+				newOption := option.Clone()
 				newOption.TrimSpace = true
 
 				var buf bytes.Buffer
@@ -498,6 +506,8 @@ type Option struct {
 	Style          bool
 	TrimSpace      bool
 	CustomRules    []CustomRule
+	IgnoreComments bool
+	ItalicsAsterix bool // Used to know if to use _ or * for italics
 	doNotEscape    bool // Used to know if to escape certain characters
 	customRulesMap map[string]WalkFunc
 }
@@ -508,8 +518,7 @@ func (o *Option) Clone() *Option {
 		return nil
 	}
 
-	var clone Option
-	clone = *o
+	clone := *o
 	return &clone
 }
 
