@@ -85,7 +85,7 @@ func br(node *html.Node, w io.Writer, option *Option) {
 		return
 	}
 
-	// If trimspace is set to true, new lines will be ignored in nodes
+	// If TrimSpace is set to true, new lines will be ignored in nodes
 	// so we force a new line when using br()
 	if option.TrimSpace {
 		fmt.Fprint(w, "\n")

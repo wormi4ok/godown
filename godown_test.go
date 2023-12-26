@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"os"
 	"path/filepath"
 	"sort"
@@ -30,20 +29,20 @@ func TestGodown(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		b, err := ioutil.ReadFile(file[:len(file)-4] + "md")
+		b, err := os.ReadFile(file[:len(file)-4] + "md")
 		if err != nil {
 			t.Fatal(err)
 		}
 		if string(b) != buf.String() {
 			t.Errorf("(%s):\nwant:\n%s}}}\ngot:\n%s}}}\n", file, string(b), buf.String())
 		}
-		f.Close()
+		_ = f.Close()
 	}
 }
 
 type errReader int
 
-func (e errReader) Read(p []byte) (n int, err error) {
+func (e errReader) Read(_ []byte) (n int, err error) {
 	return 0, io.ErrUnexpectedEOF
 }
 
