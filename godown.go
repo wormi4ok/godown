@@ -233,21 +233,8 @@ func aroundNonWhitespace(node *html.Node, w io.Writer, nest int, option *Option,
 		return
 	}
 
-	start := 0
-	for ; start < len(s); start++ {
-		c := s[start]
-		if !unicode.IsSpace(rune(c)) {
-			break
-		}
-	}
-
-	stop := len(s)
-	for ; stop > start; stop-- {
-		c := s[stop-1]
-		if !unicode.IsSpace(rune(c)) {
-			break
-		}
-	}
+	start := len(s) - len(strings.TrimLeftFunc(s, unicode.IsSpace))
+	stop := len(strings.TrimRightFunc(s, unicode.IsSpace))
 
 	s = s[:start] + before + s[start:stop] + after + s[stop:]
 

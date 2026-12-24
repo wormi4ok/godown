@@ -150,6 +150,23 @@ func TestWhiteSpaceDelimiter(t *testing.T) {
 	}
 }
 
+func TestMultiByteDelimiter(t *testing.T) {
+	tests := map[string]string{
+		`<strong>voilà</strong>`:     "**voilà**\n",
+		`<strong>1.&nbsp;</strong>x`: "**1.**\u00a0x\n",
+		`<em>&nbsp;café&nbsp;</em>`:  "\u00a0_café_\u00a0\n",
+	}
+	for in, want := range tests {
+		var buf bytes.Buffer
+		if err := Convert(&buf, strings.NewReader(in), nil); err != nil {
+			t.Fatal(err)
+		}
+		if buf.String() != want {
+			t.Errorf("%s:\nwant: %q\ngot:  %q", in, want, buf.String())
+		}
+	}
+}
+
 func TestEmptyImageSrc(t *testing.T) {
 	var buf bytes.Buffer
 	err := Convert(&buf, strings.NewReader(
