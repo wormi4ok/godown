@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -35,12 +36,8 @@ func isChildOf(node *html.Node, name string) bool {
 
 func hasClass(node *html.Node, clazz string) bool {
 	for _, attr := range node.Attr {
-		if attr.Key == "class" {
-			for _, c := range strings.Fields(attr.Val) {
-				if c == clazz {
-					return true
-				}
-			}
+		if attr.Key == "class" && slices.Contains(strings.Fields(attr.Val), clazz) {
+			return true
 		}
 	}
 	return false
@@ -195,7 +192,7 @@ func tableRows(node *html.Node, w io.Writer, option *Option) {
 
 func cell(s string) string {
 	var lines []string
-	for _, line := range strings.Split(s, "\n") {
+	for line := range strings.SplitSeq(s, "\n") {
 		if line = strings.TrimSpace(line); line != "" {
 			lines = append(lines, line)
 		}
@@ -209,7 +206,7 @@ func raw(node *html.Node, w io.Writer, _ *Option) {
 
 func bq(node *html.Node, w io.Writer, option *Option) {
 	if node.Type == html.TextNode {
-		fmt.Fprint(w, strings.Replace(node.Data, "\u00a0", " ", -1))
+		fmt.Fprint(w, strings.ReplaceAll(node.Data, "\u00a0", " "))
 	} else {
 		for c := node.FirstChild; c != nil; c = c.NextSibling {
 			bq(c, w, option)
@@ -405,7 +402,7 @@ func walk(node *html.Node, w io.Writer, nest int, option *Option) {
 
 				markPrinted := false
 
-				for _, l := range strings.Split(buf.String(), "\n") {
+				for l := range strings.SplitSeq(buf.String(), "\n") {
 					if strings.TrimSpace(l) == "" {
 						continue
 					}
