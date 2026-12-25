@@ -167,6 +167,24 @@ func TestMultiByteDelimiter(t *testing.T) {
 	}
 }
 
+func TestMultiLineTableCell(t *testing.T) {
+	tests := map[string]string{
+		`<table><tr><td>one</td><td>x</td></tr></table>`:                                          "|one|x|\n|---|-|\n\n\n",
+		`<table><tr><td><div>one</div><div>two</div></td><td>x</td></tr></table>`:                 "|one<br>two|x|\n|----------|-|\n\n\n",
+		`<table><tr><td>one<br>two</td><td>x</td></tr></table>`:                                   "|one<br>two|x|\n|----------|-|\n\n\n",
+		`<table><tr><td><div><br></div><div>one</div><div><br></div></td><td>x</td></tr></table>`: "|one|x|\n|---|-|\n\n\n",
+	}
+	for in, want := range tests {
+		var buf bytes.Buffer
+		if err := Convert(&buf, strings.NewReader(in), nil); err != nil {
+			t.Fatal(err)
+		}
+		if buf.String() != want {
+			t.Errorf("%s:\nwant: %q\ngot:  %q", in, want, buf.String())
+		}
+	}
+}
+
 func TestEmptyImageSrc(t *testing.T) {
 	var buf bytes.Buffer
 	err := Convert(&buf, strings.NewReader(

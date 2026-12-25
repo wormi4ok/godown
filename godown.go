@@ -149,7 +149,7 @@ func tableRows(node *html.Node, w io.Writer, option *Option) {
 			}
 			var buf bytes.Buffer
 			walk(td, &buf, 0, option)
-			cols = append(cols, buf.String())
+			cols = append(cols, cell(buf.String()))
 		}
 		rows = append(rows, cols)
 	}
@@ -191,6 +191,16 @@ func tableRows(node *html.Node, w io.Writer, option *Option) {
 			fmt.Fprint(w, "|\n")
 		}
 	}
+}
+
+func cell(s string) string {
+	var lines []string
+	for _, line := range strings.Split(s, "\n") {
+		if line = strings.TrimSpace(line); line != "" {
+			lines = append(lines, line)
+		}
+	}
+	return strings.Join(lines, "<br>")
 }
 
 func raw(node *html.Node, w io.Writer, _ *Option) {
@@ -413,7 +423,7 @@ func walk(node *html.Node, w io.Writer, nest int, option *Option) {
 							fmt.Fprint(w, "- ")
 						} else if isChildOf(c, "ol") {
 							n++
-							fmt.Fprint(w, fmt.Sprintf("%d. ", n))
+							fmt.Fprintf(w, "%d. ", n)
 						}
 
 						markPrinted = true
